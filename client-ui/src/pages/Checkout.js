@@ -4,33 +4,9 @@ import { useCart } from '../context/CartContext';
 import { useOrder } from '../hooks/useApi';
 
 const Checkout = () => {
-  const { cart, getTotalPrice, clearCart } = useCart();
+  const { cart, getTotalPrice, clearCart, addToCart } = useCart();
   const { createOrder, loading, error } = useOrder();
   const navigate = useNavigate();
-
-  const [formData, setFormData] = useState({
-    // Customer Information
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    
-    // Shipping Address
-    address: '',
-    city: '',
-    state: '',
-    zipCode: '',
-    country: 'US',
-    
-    // Payment Information
-    cardNumber: '',
-    expiryDate: '',
-    cvv: '',
-    cardName: '',
-    
-    // Order Notes
-    orderNotes: '',
-  });
 
   const [orderStatus, setOrderStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,16 +18,7 @@ const Checkout = () => {
     }).format(price);
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handlePlaceOrder = async () => {
     setIsSubmitting(true);
     setOrderStatus(null);
 
@@ -61,26 +28,26 @@ const Checkout = () => {
         throw new Error('Your cart is empty');
       }
 
-      // Prepare order data
+      // Prepare simplified order data
       const orderData = {
         items: cart.items.map(item => ({
           productId: item.id,
           quantity: item.quantity
         })),
-        customerId: `${formData.firstName}_${formData.lastName}_${Date.now()}`, // Mock customer ID
+        customerId: `customer_${Date.now()}`, // Generate simple customer ID
         customerInfo: {
-          name: `${formData.firstName} ${formData.lastName}`,
-          email: formData.email,
-          phone: formData.phone,
+          name: 'Demo Customer',
+          email: 'demo@example.com',
+          phone: '+1-555-0123',
         },
         shippingAddress: {
-          address: formData.address,
-          city: formData.city,
-          state: formData.state,
-          zipCode: formData.zipCode,
-          country: formData.country,
+          address: '123 Demo Street',
+          city: 'Demo City',
+          state: 'Demo State',
+          zipCode: '12345',
+          country: 'US',
         },
-        orderNotes: formData.orderNotes,
+        orderNotes: 'Demo order for distributed systems testing',
       };
 
       // Create the order
@@ -114,6 +81,35 @@ const Checkout = () => {
     }
   };
 
+  const addDemoItems = () => {
+    const demoProducts = [
+      {
+        id: 1,
+        name: "MacBook Pro 16-inch",
+        price: 2999.99,
+        image: "https://via.placeholder.com/400x300/007ACC/FFFFFF?text=MacBook+Pro",
+        imageUrl: "https://via.placeholder.com/400x300/007ACC/FFFFFF?text=MacBook+Pro",
+        category: "Laptops",
+        brand: "Apple",
+        totalStock: 10
+      },
+      {
+        id: 2,
+        name: "Dell XPS 13",
+        price: 1299.99,
+        image: "https://via.placeholder.com/400x300/FF6B35/FFFFFF?text=Dell+XPS+13",
+        imageUrl: "https://via.placeholder.com/400x300/FF6B35/FFFFFF?text=Dell+XPS+13",
+        category: "Laptops",
+        brand: "Dell",
+        totalStock: 8
+      }
+    ];
+
+    demoProducts.forEach(product => {
+      addToCart(product, 1);
+    });
+  };
+
   if (cart.items.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -125,13 +121,30 @@ const Checkout = () => {
           <p className="text-gray-600 mb-8">
             You need to add items to your cart before checking out.
           </p>
-          <button
-            onClick={() => navigate('/')}
-            className="btn-primary"
-          >
-            <i className="fas fa-arrow-left mr-2"></i>
-            Continue Shopping
-          </button>
+          
+          <div className="space-y-4">
+            <button
+              onClick={() => navigate('/')}
+              className="btn-primary"
+            >
+              <i className="fas fa-arrow-left mr-2"></i>
+              Continue Shopping
+            </button>
+            
+            <div className="text-center">
+              <p className="text-sm text-gray-500 mb-2">🎯 Demo Mode - Quick Test:</p>
+              <button
+                onClick={addDemoItems}
+                className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium"
+              >
+                <i className="fas fa-plus mr-2"></i>
+                Add Demo Items to Cart
+              </button>
+              <p className="text-xs text-gray-400 mt-2">
+                This will add sample products for testing the checkout process
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -144,7 +157,7 @@ const Checkout = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+      <h1 className="text-3xl font-bold text-gray-900 mb-8">🛒 Quick Checkout</h1>
 
       {orderStatus && (
         <div className={`mb-6 p-4 rounded-lg ${
@@ -167,218 +180,73 @@ const Checkout = () => {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Checkout Form */}
-        <div className="space-y-8">
-          <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Customer Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Contact Information</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    First Name *
-                  </label>
-                  <input
-                    type="text"
-                    name="firstName"
-                    required
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                    className="input-field"
-                  />
+        {/* Demo Information */}
+        <div className="space-y-6">
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              🎯 Demo Checkout
+            </h2>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+              <div className="flex items-center text-blue-800">
+                <i className="fas fa-info-circle mr-2"></i>
+                <span className="text-sm">
+                  This is a demo system for distributed systems testing. 
+                  Click "Place Order" to proceed directly without forms.
+                </span>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="border-b pb-4">
+                <h3 className="font-medium text-gray-900 mb-2">📋 Customer Information</h3>
+                <div className="text-sm text-gray-600 space-y-1">
+                  <div><strong>Name:</strong> Demo Customer</div>
+                  <div><strong>Email:</strong> demo@example.com</div>
+                  <div><strong>Phone:</strong> +1-555-0123</div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Last Name *
-                  </label>
-                  <input
-                    type="text"
-                    name="lastName"
-                    required
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    className="input-field"
-                  />
+              </div>
+              
+              <div className="border-b pb-4">
+                <h3 className="font-medium text-gray-900 mb-2">🚚 Shipping Address</h3>
+                <div className="text-sm text-gray-600">
+                  123 Demo Street<br />
+                  Demo City, Demo State 12345<br />
+                  United States
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Phone
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="input-field"
-                  />
+              </div>
+              
+              <div>
+                <h3 className="font-medium text-gray-900 mb-2">💳 Payment Method</h3>
+                <div className="flex items-center text-sm text-gray-600">
+                  <i className="fas fa-credit-card mr-2"></i>
+                  Demo Payment (Distributed Systems Testing)
                 </div>
               </div>
             </div>
 
-            {/* Shipping Address */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Shipping Address</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Street Address *
-                  </label>
-                  <input
-                    type="text"
-                    name="address"
-                    required
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    className="input-field"
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      City *
-                    </label>
-                    <input
-                      type="text"
-                      name="city"
-                      required
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      State *
-                    </label>
-                    <input
-                      type="text"
-                      name="state"
-                      required
-                      value={formData.state}
-                      onChange={handleInputChange}
-                      className="input-field"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      ZIP Code *
-                    </label>
-                    <input
-                      type="text"
-                      name="zipCode"
-                      required
-                      value={formData.zipCode}
-                      onChange={handleInputChange}
-                      className="input-field"
-                    />
-                  </div>
-                </div>
-              </div>
+            <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+              <h3 className="font-medium text-gray-900 mb-2">🎯 What happens when you place this order?</h3>
+              <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>Distributed locking prevents race conditions</li>
+                <li>Vector clocks track event causality</li>
+                <li>Event sourcing records all changes</li>
+                <li>Data replicates across all server nodes</li>
+                <li>Circuit breakers handle any failures</li>
+              </ul>
             </div>
-
-            {/* Payment Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Payment Information</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Cardholder Name *
-                  </label>
-                  <input
-                    type="text"
-                    name="cardName"
-                    required
-                    value={formData.cardName}
-                    onChange={handleInputChange}
-                    className="input-field"
-                    placeholder="Name as it appears on card"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Card Number *
-                  </label>
-                  <input
-                    type="text"
-                    name="cardNumber"
-                    required
-                    value={formData.cardNumber}
-                    onChange={handleInputChange}
-                    className="input-field"
-                    placeholder="1234 5678 9012 3456"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Expiry Date *
-                    </label>
-                    <input
-                      type="text"
-                      name="expiryDate"
-                      required
-                      value={formData.expiryDate}
-                      onChange={handleInputChange}
-                      className="input-field"
-                      placeholder="MM/YY"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      CVV *
-                    </label>
-                    <input
-                      type="text"
-                      name="cvv"
-                      required
-                      value={formData.cvv}
-                      onChange={handleInputChange}
-                      className="input-field"
-                      placeholder="123"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Order Notes */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Order Notes</h2>
-              <textarea
-                name="orderNotes"
-                value={formData.orderNotes}
-                onChange={handleInputChange}
-                rows={3}
-                className="input-field"
-                placeholder="Any special instructions for your order?"
-              />
-            </div>
-          </form>
+          </div>
         </div>
 
-        {/* Order Summary */}
+        {/* Order Details */}
         <div className="space-y-6">
-          {/* Order Items */}
+          {/* Cart Items */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Order Summary</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">📦 Order Items</h2>
             <div className="space-y-4">
               {cart.items.map((item) => (
-                <div key={item.id} className="flex items-center space-x-4 pb-4 border-b border-gray-200 last:border-b-0">
+                <div key={item.id} className="flex items-center space-x-4">
                   <img
-                    src={item.imageUrl}
+                    src={item.image || item.imageUrl}
                     alt={item.name}
                     className="w-16 h-16 object-cover rounded-lg"
                   />
@@ -395,8 +263,9 @@ const Checkout = () => {
             </div>
           </div>
 
-          {/* Price Breakdown */}
+          {/* Price Breakdown & Checkout */}
           <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">💰 Order Summary</h2>
             <div className="space-y-3">
               <div className="flex justify-between">
                 <span className="text-gray-600">Subtotal</span>
@@ -420,33 +289,39 @@ const Checkout = () => {
 
             {/* Place Order Button */}
             <button
-              type="submit"
-              form="checkout-form"
-              onClick={handleSubmit}
+              onClick={handlePlaceOrder}
               disabled={isSubmitting || loading}
-              className={`w-full mt-6 py-3 px-4 rounded-lg font-medium transition-colors ${
+              className={`w-full mt-6 py-4 px-4 rounded-lg font-medium transition-colors text-lg ${
                 isSubmitting || loading
                   ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-primary-600 hover:bg-primary-700'
+                  : 'bg-green-600 hover:bg-green-700'
               } text-white`}
             >
               {isSubmitting || loading ? (
                 <span className="flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Processing...
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Processing Order...
                 </span>
               ) : (
                 <span className="flex items-center justify-center">
-                  <i className="fas fa-lock mr-2"></i>
-                  Place Order - {formatCurrency(total)}
+                  <i className="fas fa-rocket mr-2"></i>
+                  🚀 Place Order - {formatCurrency(total)}
                 </span>
               )}
             </button>
 
             <div className="mt-4 text-center text-xs text-gray-500">
               <i className="fas fa-shield-alt mr-1"></i>
-              Your payment information is secure and encrypted
+              Demo system - showcasing distributed systems concepts
             </div>
+
+            <button
+              onClick={() => navigate('/cart')}
+              className="w-full mt-3 py-2 px-4 rounded-lg font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <i className="fas fa-arrow-left mr-2"></i>
+              Back to Cart
+            </button>
           </div>
         </div>
       </div>

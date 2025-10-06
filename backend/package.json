@@ -8,7 +8,10 @@
     "dev": "nodemon server.js",
     "server1": "cross-env PORT=3001 SERVER_ID=1 IS_LEADER_INITIALLY=true PEERS=http://localhost:3002,http://localhost:3003 node server.js",
     "server2": "cross-env PORT=3002 SERVER_ID=2 IS_LEADER_INITIALLY=false PEERS=http://localhost:3001,http://localhost:3003 node server.js",
-    "server3": "cross-env PORT=3003 SERVER_ID=3 IS_LEADER_INITIALLY=false PEERS=http://localhost:3001,http://localhost:3002 node server.js"
+    "server3": "cross-env PORT=3003 SERVER_ID=3 IS_LEADER_INITIALLY=false PEERS=http://localhost:3001,http://localhost:3002 node server.js",
+    "enhanced1": "cross-env PORT=3001 SERVER_ID=1 IS_LEADER_INITIALLY=true PEERS=http://localhost:3002,http://localhost:3003 node enhanced-server.js",
+    "enhanced2": "cross-env PORT=3002 SERVER_ID=2 IS_LEADER_INITIALLY=false PEERS=http://localhost:3001,http://localhost:3003 node enhanced-server.js",
+    "enhanced3": "cross-env PORT=3003 SERVER_ID=3 IS_LEADER_INITIALLY=false PEERS=http://localhost:3001,http://localhost:3002 node enhanced-server.js"
   },
   "keywords": ["distributed-systems", "inventory", "stock", "nodejs", "express", "socketio"],
   "author": "AI Assistant",

@@ -15,6 +15,8 @@ import {
   ListItemText,
   IconButton,
   Tooltip,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import {
   Refresh as RefreshIcon,
@@ -39,11 +41,13 @@ import {
 
 import { useWebSocket } from '../hooks/useWebSocket';
 import { useSystemStatus } from '../hooks/useApi';
+import DistributedSystemsDashboard from '../components/DistributedSystemsDashboard';
 
 const Dashboard = () => {
   const { connectionStatus, logs, systemUpdate, clearLogs } = useWebSocket();
   const { systemStatus, loading, error, refreshStatus, crashServer } = useSystemStatus();
   const [metricsData, setMetricsData] = useState([]);
+  const [activeTab, setActiveTab] = useState(0);
 
   // Update system status from WebSocket
   useEffect(() => {
@@ -304,28 +308,41 @@ const Dashboard = () => {
         📡 Mission Control Dashboard
       </Typography>
       
-      <Grid container spacing={3}>
-        {/* System Status Widget */}
-        <Grid item xs={12}>
-          <Paper sx={{ p: 3 }}>
-            {renderSystemStatus()}
-          </Paper>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+        <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
+          <Tab label="📊 Classic Dashboard" />
+          <Tab label="🎯 Distributed Systems" />
+        </Tabs>
+      </Box>
+
+      {activeTab === 0 && (
+        <Grid container spacing={3}>
+          {/* System Status Widget */}
+          <Grid item xs={12}>
+            <Paper sx={{ p: 3 }}>
+              {renderSystemStatus()}
+            </Paper>
+          </Grid>
+          
+          {/* Live Logs Widget */}
+          <Grid item xs={12} md={6}>
+            <Paper sx={{ p: 3 }}>
+              {renderLiveLogs()}
+            </Paper>
+          </Grid>
+          
+          {/* Metrics Widget */}
+          <Grid item xs={12} md={6}>
+            <Paper sx={{ p: 3 }}>
+              {renderMetrics()}
+            </Paper>
+          </Grid>
         </Grid>
-        
-        {/* Live Logs Widget */}
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3 }}>
-            {renderLiveLogs()}
-          </Paper>
-        </Grid>
-        
-        {/* Metrics Widget */}
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3 }}>
-            {renderMetrics()}
-          </Paper>
-        </Grid>
-      </Grid>
+      )}
+
+      {activeTab === 1 && (
+        <DistributedSystemsDashboard />
+      )}
     </Box>
   );
 };
